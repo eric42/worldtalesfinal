@@ -516,13 +516,11 @@ func _handle_attack_click(tile: Vector2i) -> void:
 	# VERIFICAÇÃO FINAL DE ATAQUE
 	# =====================================================
 
-	if not can_attack(
+	if not map.can_attack(
 		pending_action_unit,
 		target
 	):
-
 		print("Alvo fora do alcance real")
-
 		return
 
 
@@ -977,39 +975,3 @@ func _process(_delta: float) -> void:
 	else:
 
 		preview_ui.hide_preview()
-
-
-# =========================================================
-# CAN ATTACK
-# =========================================================
-
-func can_attack(
-	attacker: HeroUnit,
-	target: HeroUnit
-) -> bool:
-
-	if not is_instance_valid(attacker):
-		return false
-
-
-	if not is_instance_valid(target):
-		return false
-
-
-	if attacker.faction == target.faction:
-		return false
-
-
-	var dist: int = (
-		map.grid_distance(
-			attacker.grid_pos,
-			target.grid_pos
-		)
-	)
-
-
-	return (
-		dist >= attacker.attack_range_min
-		and
-		dist <= attacker.attack_range_max
-	)

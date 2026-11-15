@@ -375,76 +375,99 @@ func move_unit_along_path(
 # COMBATE
 # ============================================================
 
+func can_attack(
+	attacker: HeroUnit,
+	target: HeroUnit
+) -> bool:
+	
+	if not is_instance_valid(attacker):
+		return false
+	
+	if not is_instance_valid(target):
+		return false
+	
+	if not attacker.is_alive():
+		return false
+	
+	if not target.is_alive():
+		return false
+	
+	if attacker.faction == target.faction:
+		return false
+	
+	var distance: int = grid_distance(
+		attacker.grid_pos,
+		target.grid_pos
+	)
+	
+	return (
+		distance >= attacker.attack_range_min
+		and 
+		distance <= attacker.attack_range_max
+	)
+
 func execute_attack(
 	attacker: HeroUnit,
 	defender: HeroUnit
 ) -> void:
-
-	if not is_instance_valid(attacker):
+	
+	if not can_attack(attacker, defender):
+		print("Ataque inválido")
 		return
-
-	if not is_instance_valid(defender):
-		return
-
-
+	
 	var result: Dictionary = (
 		CombatResolver.simulate_attack(
 			attacker,
 			defender
 		)
 	)
-
-
+	
 	# --------------------------------------------------------
 	# ATAQUE INICIAL
 	# --------------------------------------------------------
-
+	
 	defender.take_damage(
 		result["damage_to_defender"]
 	)
-
+	
 	print(
 		"Dano no defensor:",
 		result["damage_to_defender"]
 	)
-
-
+	
+	
 	# --------------------------------------------------------
 	# CONTRA-ATAQUE
 	# --------------------------------------------------------
-
+	
 	if defender.is_alive():
-
+		
 		attacker.take_damage(
 			result["damage_to_attacker"]
 		)
-
+		
 		print(
 			"Contra-ataque:",
 			result["damage_to_attacker"]
 		)
-
-
+		
+		
 	# --------------------------------------------------------
 	# MORTE DO DEFENSOR
 	# --------------------------------------------------------
-
+	
 	if not defender.is_alive():
-
 		print("Defensor morreu")
-
-		defender.queue_free()
-
-
+		defender.die()
+		
+		
 	# --------------------------------------------------------
 	# MORTE DO ATACANTE
 	# --------------------------------------------------------
-
+	
 	if not attacker.is_alive():
-
 		print("Atacante morreu")
-
-		attacker.queue_free()
+		attacker.die()
 
 
 # ============================================================
