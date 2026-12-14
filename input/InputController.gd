@@ -549,29 +549,25 @@ func _handle_attack_click(tile: Vector2i) -> void:
 
 
 	map.clear_hover_preview()
-
-
-	# =====================================================
-	# EXECUTA ATAQUE
-	# =====================================================
-
-	if is_instance_valid(pending_action_unit):
-
-		map.execute_attack(
-			pending_action_unit,
-			target
-		)
-
-
-	# =====================================================
-	# MARCA AÇÃO
-	# =====================================================
-
-	if is_instance_valid(pending_action_unit):
-
-		pending_action_unit.has_acted = true
-
-
+	
+	#------------------------------------------------------
+	#EXECUTA ATAQUE
+	#------------------------------------------------------
+	
+	var attacker: HeroUnit = pending_action_unit
+	
+	map.execute_attack(
+		attacker,
+		target
+	)
+	
+	#------------------------------------------------------
+	#MARCA AÇÃO
+	#------------------------------------------------------
+	
+	if is_instance_valid(attacker):
+		attacker.has_acted = true
+	
 	# =====================================================
 	# LIMPA UI
 	# =====================================================
@@ -623,7 +619,7 @@ func _on_wait_selected() -> void:
 		return
 
 
-	pending_action_unit.has_acted = true
+	pending_action_unit.mark_as_acted()
 
 
 	# =====================================================

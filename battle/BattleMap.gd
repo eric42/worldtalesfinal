@@ -411,6 +411,12 @@ func execute_attack(
 	defender: HeroUnit
 ) -> void:
 	
+	if not is_instance_valid(attacker):
+		return
+	
+	if not is_instance_valid(defender):
+		return
+	
 	if not can_attack(attacker, defender):
 		print("Ataque inválido")
 		return
@@ -422,45 +428,45 @@ func execute_attack(
 		)
 	)
 	
+	var damage_to_defennder: int = result["damage_to_defender"]
+	var damage_to_attacker: int = result["damage_to_attacker"]
+	
 	# --------------------------------------------------------
-	# ATAQUE INICIAL
+	# DANO NO DEFENSOR
 	# --------------------------------------------------------
 	
-	defender.take_damage(
-		result["damage_to_defender"]
-	)
+	defender.take_damage(damage_to_defennder)
 	
 	print(
 		"Dano no defensor:",
-		result["damage_to_defender"]
+		damage_to_defennder,
+		"| HP restante:",
+		defender.hp
 	)
 	
+	#---------------------------------------------------------
+	#DEFENSOR MORREU
+	#---------------------------------------------------------
+	
+	if not defender.is_alive():
+		print("Defensor morreu")
+		defender.die()
+		return
 	
 	# --------------------------------------------------------
 	# CONTRA-ATAQUE
 	# --------------------------------------------------------
 	
-	if defender.is_alive():
-		
-		attacker.take_damage(
-			result["damage_to_attacker"]
-		)
+	if damage_to_attacker > 0:
+		attacker.take_damage(damage_to_attacker)
 		
 		print(
 			"Contra-ataque:",
-			result["damage_to_attacker"]
+			damage_to_attacker,
+			"| HP atacante:",
+			attacker.hp
 		)
-		
-		
-	# --------------------------------------------------------
-	# MORTE DO DEFENSOR
-	# --------------------------------------------------------
 	
-	if not defender.is_alive():
-		print("Defensor morreu")
-		defender.die()
-		
-		
 	# --------------------------------------------------------
 	# MORTE DO ATACANTE
 	# --------------------------------------------------------
